@@ -1,0 +1,45 @@
+Date: 7th Dec
+Question: Following security audits, the xFusionCorp Industries security team has rolled out new protocols, including the restriction of direct root SSH login.
+Your task is to disable direct SSH root login on all app servers (stapp01, stapp02 and stapp03) within the Stratos Datacenter. Make sure the change is applied to the running SSH service on each server.
+
+
+Answer: Connect to server
+cd /etc/ssh
+sudo vi sshd_config (change Rootpermissionlogin to NO)
+sudo systemctl restart sshd
+hostname -i (to check ip address of the host server)
+
+Drafting playbook.
+
+- hosts: servers
+  become: yes
+  tasks:
+   - name: Disable direct root SSH
+     lineinfile:
+      path: /etc/ssh/sshd_config
+      regexp: '^#PermitRootLogin'
+      line: 'PermitRootLogin no'
+     notify: Restart SSH
+
+  handlers:
+   - name: Restart SSH
+     service:
+       name: sshd
+       state: restarted
+
+hosts:
+
+ini
+
+[servers]
+stapp01 ansible_user=tony ansible_password=Ir0nM@n ansible_become_password=Ir0nM@n
+stapp02 ansible_user=steve ansible_password=Am3ric@ ansible_become_password=Am3ric@
+stapp03 ansible_user=banner ansible_password=BigGr33n ansible_become_password=BigGr33n
+
+
+
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keyscan -H stapp01 stapp02 stapp03 >> ~/.ssh/known_hosts
+ansible-playbook -i hosts disable-root.yaml
+
+~    
